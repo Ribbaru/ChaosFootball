@@ -258,6 +258,8 @@ GameObject:
   - component: {fileID: 294523245}
   - component: {fileID: 294523248}
   - component: {fileID: 294523247}
+  - component: {fileID: 294523249}
+  - component: {fileID: 294523250}
   m_Layer: 0
   m_Name: FusionBootstrap
   m_TagString: Untagged
@@ -318,6 +320,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Fusion.Unity::Fusion.NetworkSceneManagerDefault
   IsSceneTakeOverEnabled: 1
   LogSceneLoadErrors: 1
+--- !u!114 &294523249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294523244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb47e0309c93d69489617bfe9e0e0df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FusionPlayerSpawner
+  _playerPrefab:
+    RawGuidValue: 538027ed350286a4aa06e3231a3b7232
+--- !u!114 &294523250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294523244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 449fed1fee45efc438fa7355226414e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FusionInputProvider
 --- !u!1 &1937701948
 GameObject:
   m_ObjectHideFlags: 0
