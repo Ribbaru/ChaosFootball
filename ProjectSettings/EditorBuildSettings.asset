@@ -11,7 +11,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Photon/FusionDemos/Fusion-Intro-Shared/Scenes/FusionIntroShared.unity
     guid: 0c93e24ebcb1fed489eeaf2f36cfb925
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Fusion/FusionTest.unity
     guid: 7b74626f8f202d742869d98777e88ece
   - enabled: 1

@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 46635326414914687}
   - component: {fileID: 1632190872300102035}
   - component: {fileID: 8696751167978066810}
+  - component: {fileID: 880777833612838147}
   m_Layer: 0
   m_Name: PlayerPrefab
   m_TagString: Untagged
@@ -62,6 +63,7 @@ MonoBehaviour:
   - {fileID: -6582333001859017439}
   - {fileID: 1632190872300102035}
   - {fileID: 8696751167978066810}
+  - {fileID: 880777833612838147}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &6343027266545577990
 MonoBehaviour:
@@ -175,6 +177,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputProvider
   sensitivity: 2
   rotationAngle: 65
+--- !u!114 &880777833612838147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677172315206518547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b551abe5fb7d6a746b09ab42dd041d1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
+  animator: {fileID: 6714450678849819964}
 --- !u!1 &962950024749834500
 GameObject:
   m_ObjectHideFlags: 0
@@ -444,5 +459,10 @@ PrefabInstance:
 --- !u!4 &850803771868221254 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1e32e5f673c0e7b48bc9a7b9529e5d22, type: 3}
+  m_PrefabInstance: {fileID: 883850087119841453}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &6714450678849819964 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 1e32e5f673c0e7b48bc9a7b9529e5d22, type: 3}
   m_PrefabInstance: {fileID: 883850087119841453}
   m_PrefabAsset: {fileID: 0}

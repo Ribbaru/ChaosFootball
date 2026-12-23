@@ -3644,7 +3644,7 @@ MonoBehaviour:
   - {fileID: 380976723}
   teamSize: 1
   _playerPrefab:
-    RawGuidValue: 5834fd178ea1a114180c2d61b037a5ca
+    RawGuidValue: be7cb3fd763f5d940a7761952c22e0d2
 --- !u!4 &1325718753
 Transform:
   m_ObjectHideFlags: 0
