@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8696751167978066810}
   - component: {fileID: 880777833612838147}
   - component: {fileID: -1138803230416566027}
+  - component: {fileID: 5185977676987277282}
   m_Layer: 0
   m_Name: PlayerPrefabKCC
   m_TagString: Untagged
@@ -63,6 +64,7 @@ MonoBehaviour:
   - {fileID: 1632190872300102035}
   - {fileID: 8696751167978066810}
   - {fileID: 880777833612838147}
+  - {fileID: 5185977676987277282}
   ForceRemoteRenderTimeframe: 0
 --- !u!54 &6474196187505485601
 Rigidbody:
@@ -167,13 +169,13 @@ MonoBehaviour:
   _settings:
     Shape: 1
     IsTrigger: 0
-    Radius: 0.4
-    Height: 2
+    Radius: 0.35
+    Height: 1.8
     Extent: 0.035
-    ColliderLayer: 0
+    ColliderLayer: 7
     CollisionLayerMask:
       serializedVersion: 2
-      m_Bits: 4294967295
+      m_Bits: 247
     ProxyInterpolationMode: 0
     MaxPenetrationSteps: 8
     CCDRadiusMultiplier: 0.75
@@ -188,6 +190,29 @@ MonoBehaviour:
     StepRequireGroundTarget: 0
     SnapDistance: 0.25
     SnapSpeed: 4
+--- !u!114 &5185977676987277282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677172315206518547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c48baff41b85fad439751813d6a7fd17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDribble
+  acquireDistance: 0.95
+  maxDribbleImpulse: 1.5
+  minDribbleSpeed: 0.3
+  maxAcquireBallSpeed: 9
+  maxBallHeightDifference: 0.7
+  strideLength: 1.6
+  leadWalk: 1.06
+  leadSprint: 1.12
+  walkSpeed: 5
+  sprintSpeed: 7
+  minDribbleDot: 0.3
 --- !u!1 &962950024749834500
 GameObject:
   m_ObjectHideFlags: 0

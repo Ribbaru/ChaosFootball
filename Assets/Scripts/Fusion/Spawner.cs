@@ -14,6 +14,10 @@ public class Spawner : MonoBehaviour, INetworkRunnerCallbacks
     [SerializeField, Range(1, 3)]
     private int teamSize = 1;
     
+    [SerializeField] private NetworkPrefabRef _ballPrefab;
+    [SerializeField] private Transform ballSpawnPoint;
+
+    private NetworkObject _spawnedBall;
     
     [SerializeField] private NetworkPrefabRef _playerPrefab;
     private Dictionary<PlayerRef, PlayerData> _players  = new ();
@@ -106,6 +110,16 @@ public class Spawner : MonoBehaviour, INetworkRunnerCallbacks
         }
     }
 
+    public void SpawnBall(NetworkRunner runner)
+    {
+        if (!runner.IsServer || _spawnedBall != null)
+        {
+            return;
+        }
+
+        _spawnedBall = runner.Spawn(_ballPrefab, ballSpawnPoint.position, ballSpawnPoint.rotation);
+    }
+    
     public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player)
     {
         
@@ -236,7 +250,7 @@ public class Spawner : MonoBehaviour, INetworkRunnerCallbacks
 
     public void OnSceneLoadDone(NetworkRunner runner)
     {
-        
+        SpawnBall(runner);
     }
 
     public void OnSceneLoadStart(NetworkRunner runner)

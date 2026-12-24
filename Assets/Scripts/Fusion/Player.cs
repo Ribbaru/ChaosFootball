@@ -13,6 +13,8 @@ public class Player : NetworkBehaviour
     
     [Networked] private NetworkButtons _previousButtons { get; set; }
     [Networked] private TickTimer _jumpTimer { get; set; }
+    public float WalkSpeed => walkSpeed;
+    public float SprintSpeed => runSpeed;
     
     private SimpleKCC _kcc;
 

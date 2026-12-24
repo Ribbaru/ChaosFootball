@@ -3643,6 +3643,9 @@ MonoBehaviour:
   - {fileID: 545401133}
   - {fileID: 380976723}
   teamSize: 1
+  _ballPrefab:
+    RawGuidValue: 25d6d483e5c20554bad5c1cf6733b208
+  ballSpawnPoint: {fileID: 1661083226}
   _playerPrefab:
     RawGuidValue: be7cb3fd763f5d940a7761952c22e0d2
 --- !u!4 &1325718753

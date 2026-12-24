@@ -1,154 +1,94 @@
-using System;
-using NUnit.Framework;
-using Unity.Netcode;
+using Fusion;
+using Fusion.Addons.SimpleKCC;
 using UnityEngine;
 
 public class PlayerDribble : NetworkBehaviour
 {
-    [SerializeField] private Ball ball;
     [SerializeField] private float acquireDistance = 1.2f;
-    [SerializeField] private float releaseDistance = 1.8f;
+    [SerializeField] private float minDribbleDistance = 0.65f;
     [SerializeField] private float maxDribbleImpulse = 2f;
     [SerializeField] private float minDribbleSpeed = 0.3f;
     [SerializeField] private float maxAcquireBallSpeed = 8f;
     [SerializeField] private float maxBallHeightDifference = 0.7f;
+    [SerializeField] private float maxLeadFactor = 1.25f;
 
     [Header("Касания")]
     [SerializeField] private float strideLength = 1.4f;
-    [SerializeField] private float leadWalk = 1.25f;
-    [SerializeField] private float leadSprint = 1.25f;
-    [SerializeField] private float walkSpeed = 5f;
-    [SerializeField] private float sprintSpeed = 7f;
+    [SerializeField, Range(-1f, 1f)]
+    private float minDribbleDot = 0.3f;
 
-    private PlayerMovement _playerMovement;
-    private Vector3 _playerVelocity;
+    private SimpleKCC _kcc;
+    private Player _player;
+    
+    private float speedFactor;
+    private float distanceFactor;
 
-    private float _lastTouchTime;
+    [Networked] private TickTimer _touchTimer  { get; set; }
 
-    public override void OnNetworkSpawn()
+    private void Awake()
     {
-       _playerMovement = GetComponent<PlayerMovement>();
-
-        GameObject ballObject = GameObject.FindGameObjectWithTag("Ball");
-        if (!ballObject || !_playerMovement)
+        _player = GetComponent<Player>();
+        _kcc = GetComponent<SimpleKCC>();
+    }
+    
+    public bool TryGetDribbleVelocityChange(Vector3 ballPosition, Vector3 ballVelocity, float ballMass, out Vector3 velocityChange)
+    {
+        velocityChange = Vector3.zero;
+       
+        if (!_kcc.IsGrounded || !_touchTimer.ExpiredOrNotRunning(Runner))
         {
-            return;
+            return false;
         }
         
-        ball = ballObject.GetComponent<Ball>();
-    }
-
-    private float _logTimer;
-    private const float _logInterval = 0.2f;
-
-    private void Update()
-    {
-        if (IsOwner && !IsServer)
+        Vector3 playerVelocity = _kcc.RealVelocity;
+        playerVelocity.y = 0f;
+        
+        float speed = playerVelocity.magnitude;
+        
+        if (speed < minDribbleSpeed)
         {
-            _logTimer += Time.deltaTime;
-            if (_logTimer >= _logInterval)
-            {
-                _logTimer = 0f;
-
-                Vector3 toball = ball.transform.position - transform.position;
-                Vector3 moveDirection = _playerMovement.MoveVelocity.normalized;
-                Debug.Log($"Dot: {Vector3.Dot(toball, moveDirection)}");
-            }
+            return false;
         }
-    }
-
-    private void FixedUpdate()
-    {
-        if (!IsServer || !IsSpawned || !ball || !_playerMovement)
-        {
-            return;
-        }
-
-        _playerVelocity = _playerMovement.MoveVelocity;
-        _playerVelocity.y = 0f;
-       
-
-        Vector3 toBall = ball.Position - transform.position;
+        
+        Vector3 toBall = ballPosition - _kcc.Position;
         toBall.y = 0;
-
-        if (ball.HasPossessor)
-        {
-            if (ball.PossessorClientId != OwnerClientId)
-            {
-                return;
-            }
-
-            if (toBall.magnitude > releaseDistance || Mathf.Abs(ball.Position.y - transform.position.y) > maxBallHeightDifference)
-            {
-                ball.ReleasePossession();
-                return;
-            }
-
-            float speed = _playerVelocity.magnitude;
-            
-            if (speed < minDribbleSpeed)
-            {
-                return;
-            }
-
-            float touchInterval = Mathf.Clamp(strideLength / speed, 0.15f, 0.4f);
-            if (Time.fixedTime - _lastTouchTime < touchInterval)
-            {
-                return;
-            }
-
-            if (toBall.magnitude > acquireDistance)
-            {
-                return;
-            }
-    
-            
-            
-            Vector3 moveDirection = _playerVelocity / speed;
-            if (Vector3.Dot(moveDirection, toBall.normalized) < -0.2f)
-            {
-                return;
-            }
-            float leadFactor = Mathf.Lerp(leadWalk, leadSprint, Mathf.InverseLerp(walkSpeed, sprintSpeed, speed));
-            Vector3 targetVelocity = moveDirection * (speed * leadFactor);
-
-            Vector3 velocityError = targetVelocity - ball.Velocity;
-            velocityError.y = 0f;
-
-            Vector3 impulse = velocityError * ball.Mass;
-            impulse = Vector3.ClampMagnitude(impulse, maxDribbleImpulse);
-
-            if (ball.TryDribbleTouch(OwnerClientId, impulse))
-            {
-                Debug.Log($"PlayerSpeed: {speed}, targetBallVelocity: {targetVelocity.magnitude}, currentBallSpeed: {ball.Velocity.magnitude},\n impulse: {impulse.magnitude}, TimeBetweenTouches: {Time.fixedTime-_lastTouchTime}");
-                _lastTouchTime = Time.fixedTime;
-            }
-            return;
-        }
-
+        float distance = toBall.magnitude;
+        
         if (toBall.sqrMagnitude > acquireDistance * acquireDistance)
         {
-            return;
+            return false;
         }
-
-        Vector3 forward = transform.forward;
-        forward.y = 0f;
-        forward.Normalize();
-
-        float dot = Vector3.Dot(forward, toBall.normalized);
-        if (dot < 0.3f)
+        if (ballVelocity.magnitude > maxAcquireBallSpeed || Mathf.Abs(ballPosition.y - _kcc.Position.y) > maxBallHeightDifference)
         {
-            return;
+            return false;
         }
-
-        if (ball.Velocity.magnitude > maxAcquireBallSpeed || Mathf.Abs(ball.Position.y - transform.position.y) > maxBallHeightDifference)
+        
+        Vector3 moveDirection = playerVelocity / speed;
+        if (Vector3.Dot(moveDirection, toBall.normalized) < minDribbleDot)
         {
-            return;
+            return false;
         }
+        speedFactor = Mathf.InverseLerp(0f, _player.SprintSpeed,speed);
+        float distanceFactor = Mathf.InverseLerp(acquireDistance, minDribbleDistance, distance);
+        float combinedFactor = speedFactor * distanceFactor;
 
-        if (ball.TryAquirePossession(OwnerClientId))
+        float leadFactor = Mathf.Lerp(1f, maxLeadFactor, combinedFactor);
+        Vector3 targetVelocity = moveDirection * (speed * leadFactor);
+        
+        float touchInterval = Mathf.Clamp(strideLength / speed, 0.15f, 0.4f);
+        Vector3 velocityError = targetVelocity - ballVelocity;
+        velocityError.y = 0f;
+
+        Vector3 impulse = velocityError * ballMass;
+        impulse = Vector3.ClampMagnitude(impulse, maxDribbleImpulse);
+        
+        velocityChange = impulse / ballMass;
+        if (velocityChange.sqrMagnitude < 0.000001f)
         {
-            _lastTouchTime = float.NegativeInfinity;
+            return false;
         }
+        _touchTimer = TickTimer.CreateFromSeconds(Runner, touchInterval);
+        return true;
     }
+    
 }
