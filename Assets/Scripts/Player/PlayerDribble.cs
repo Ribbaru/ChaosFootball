@@ -14,6 +14,8 @@ public class PlayerDribble : NetworkBehaviour
 
     [Header("Касания")]
     [SerializeField] private float strideLength = 1.4f;
+    [SerializeField, Range(0f,1f)]
+    private float lookInfluence = 0.7f;
     [SerializeField, Range(-1f, 1f)]
     private float minDribbleDot = 0.3f;
 
@@ -62,9 +64,20 @@ public class PlayerDribble : NetworkBehaviour
         {
             return false;
         }
-        
+        Vector3 lookDirection = _kcc.TransformRotation * Vector3.forward;
         Vector3 moveDirection = playerVelocity / speed;
-        if (Vector3.Dot(moveDirection, toBall.normalized) < minDribbleDot)
+        
+        Vector3 dribbleDirection = Vector3.Lerp(moveDirection, lookDirection, lookInfluence).normalized;
+        
+        float ballDot = Vector3.Dot(lookDirection, toBall.normalized);
+
+        if (ballDot < minDribbleDot)
+        {
+            return false;
+        }
+        float movementDot = Vector3.Dot(moveDirection, lookDirection);
+
+        if (movementDot < -0.3f)
         {
             return false;
         }
@@ -73,7 +86,7 @@ public class PlayerDribble : NetworkBehaviour
         float combinedFactor = speedFactor * distanceFactor;
 
         float leadFactor = Mathf.Lerp(1f, maxLeadFactor, combinedFactor);
-        Vector3 targetVelocity = moveDirection * (speed * leadFactor);
+        Vector3 targetVelocity = dribbleDirection * (speed * leadFactor); 
         
         float touchInterval = Mathf.Clamp(strideLength / speed, 0.15f, 0.4f);
         Vector3 velocityError = targetVelocity - ballVelocity;

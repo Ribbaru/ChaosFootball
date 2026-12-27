@@ -84,6 +84,11 @@ public sealed class PredictedBallContact : NetworkBehaviour
 
         players.Clear();
         runner.GetAllBehaviours<SimpleKCC>(players);
+        if (TryProcessKicks(center, out Vector3 kickDelta))
+        {
+            body.linearVelocity = velocity + kickDelta;
+            return;
+        }
         Vector3 total = Vector3.zero;
         int contacts = 0;
 
@@ -159,5 +164,42 @@ public sealed class PredictedBallContact : NetworkBehaviour
                       + incoming * rebound;
         float change = Mathf.Max(0f, closing + Mathf.Max(escape, extra));
         return normal * change;
+    }
+    private bool TryProcessKicks(Vector3 center, out Vector3 kickDelta)
+    {
+        kickDelta = Vector3.zero;
+        bool hasKick = false;
+
+        foreach (SimpleKCC player in players)
+        {
+            if (player == null || !player.isActiveAndEnabled ||
+                player.Object == null || !player.Object.IsValid)
+            {
+                continue;
+            }
+
+            if (!HasStateAuthority && !player.HasInputAuthority)
+            {
+                continue;
+            }
+            if (!player.TryGetComponent(out PlayerKick kick))
+            {
+                continue;
+            }
+            if (!kick.KickRequested)
+            {
+                continue;
+            }
+
+            if (kick.TryGetKickVelocityChange(center, body.mass, out Vector3 delta))
+            {
+                kickDelta += delta;
+                hasKick = true;
+            }
+
+            kick.ResetKick();
+        }
+
+        return hasKick;
     }
 }

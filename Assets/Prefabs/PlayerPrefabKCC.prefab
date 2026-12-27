@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 880777833612838147}
   - component: {fileID: -1138803230416566027}
   - component: {fileID: 5185977676987277282}
+  - component: {fileID: 6561561449400048004}
   m_Layer: 0
   m_Name: PlayerPrefabKCC
   m_TagString: Untagged
@@ -65,6 +66,7 @@ MonoBehaviour:
   - {fileID: 8696751167978066810}
   - {fileID: 880777833612838147}
   - {fileID: 5185977676987277282}
+  - {fileID: 6561561449400048004}
   ForceRemoteRenderTimeframe: 0
 --- !u!54 &6474196187505485601
 Rigidbody:
@@ -203,16 +205,35 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDribble
   acquireDistance: 0.95
-  maxDribbleImpulse: 1.5
+  minDribbleDistance: 0.65
+  maxDribbleImpulse: 3
   minDribbleSpeed: 0.3
   maxAcquireBallSpeed: 9
   maxBallHeightDifference: 0.7
+  maxLeadFactor: 1.25
   strideLength: 1.6
-  leadWalk: 1.06
-  leadSprint: 1.12
-  walkSpeed: 5
-  sprintSpeed: 7
-  minDribbleDot: 0.3
+  lookInfluence: 0.7
+  minDribbleDot: 0
+--- !u!114 &6561561449400048004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677172315206518547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5109f07b988fa854fa3caf9bf6e2bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerKick
+  kickDistance: 2
+  minForce: 2
+  maxForce: 12
+  maxLift: 0.5
+  chargeDuration: 0.3
+  minKickDot: 0.8
+  _KickCharge: 0
+  _KickRequested: 0
 --- !u!1 &962950024749834500
 GameObject:
   m_ObjectHideFlags: 0

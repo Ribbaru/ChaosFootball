@@ -17,12 +17,14 @@ public class Player : NetworkBehaviour
     public float SprintSpeed => runSpeed;
     
     private SimpleKCC _kcc;
+    private PlayerKick _playerKick;
 
     [Networked] private Vector3 MoveVelocity { get; set; }
    
     private void Awake()
     {
         _kcc = GetComponent<SimpleKCC>();
+        _playerKick = GetComponent<PlayerKick>();
     }
     
     public override void FixedUpdateNetwork()
@@ -30,6 +32,7 @@ public class Player : NetworkBehaviour
         if (!GetInput(out NetworkInputData data)) return;
         Rotate(data);
         Move(data);
+        HandleKick(data);
         _previousButtons = data.buttons;
     }
 
@@ -55,5 +58,17 @@ public class Player : NetworkBehaviour
             jumpImpulse = jumpForce;
         }
         _kcc.Move(MoveVelocity,jumpImpulse);
+    }
+    private void HandleKick(NetworkInputData data)
+    {
+        if (data.buttons.IsSet(PlayerButtons.Kick))
+        {
+            _playerKick.Charge();
+        }
+
+        if (data.buttons.WasReleased(_previousButtons, PlayerButtons.Kick))
+        {
+            _playerKick.RequestKick();
+        }
     }
 }

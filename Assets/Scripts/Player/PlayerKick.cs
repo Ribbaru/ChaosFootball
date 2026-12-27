@@ -1,103 +1,68 @@
-using Unity.Netcode;
-using Unity.VisualScripting;
+using System;
+using Fusion;
+using Fusion.Addons.SimpleKCC;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class PlayerKick : NetworkBehaviour
 {
-    [SerializeField] Ball _ball;
     [SerializeField] private float kickDistance = 2f;
-    [SerializeField] private float startForce = 2f;
-    [SerializeField] private float maxForce = 10f; 
-    [SerializeField] private float timeToReachMaxValues = 1.5f;
+    [SerializeField] private float minForce = 2f;
+    [SerializeField] private float maxForce = 12f;
     [SerializeField] private float maxLift = 0.5f;
-
-    [SerializeField] private Image kickForceBar;
+    [SerializeField, Min(0.01f)]
+    private float chargeDuration = 0.3f;
+    [SerializeField, Range(-1f, 1f)]
+    private float minKickDot = 0.8f;
     
-    private float _kickForce;
-    private float _kickLift;
-    private float _liftChange;
-    private float _forceChange;
-    private float _fillPercent;
+    private SimpleKCC  _kcc;
 
-    public override void OnNetworkSpawn()
+    [Networked] public float KickCharge { get; private set; }
+    [Networked] public bool KickRequested { get; private set; }
+
+    private void Awake()
     {
-        if (!IsServer) return;
-
-        GameObject ballObject = GameObject.FindGameObjectWithTag("Ball");
-
-        if (ballObject == null)
-        {
-            Debug.LogError("Мяч не найден!");
-            return;
-        }
-
-        _ball = ballObject.GetComponent<Ball>();
-
-        if (_ball == null)
-        {
-            Debug.LogError("На объекте мяча отсутствует Ball!");
-        }
+        _kcc = GetComponent<SimpleKCC>();
     }
 
-    private void Start()
+    public void Charge()
     {
-        if (IsOwner)
-        {
-            GameObject barObject = GameObject.Find("KickForceBar");
-
-            if (barObject != null)
-                kickForceBar = barObject.GetComponent<Image>();
-        }
-        _kickForce = startForce;
-        _forceChange = (maxForce - startForce) / timeToReachMaxValues;
-        _liftChange = maxLift / timeToReachMaxValues;
+        KickCharge = Mathf.Clamp01(KickCharge + Runner.DeltaTime / chargeDuration);
     }
-
-    void Update()
+    public void RequestKick()
     {
-        if(!IsOwner) return;
-        
-        if (Input.GetMouseButton(0))
-        {
-            _kickForce = Mathf.Min(maxForce, _kickForce + _forceChange * Time.deltaTime);
-            _kickLift = Mathf.Min(maxLift, _kickForce + _forceChange * Time.deltaTime);
-            
-        }
-        if (Input.GetMouseButtonUp(0))
-        {
-            KickRpc(_kickForce,_kickLift);
-            _kickForce = startForce;
-            _kickLift = 0;
-        }
-        
-        _fillPercent = (_kickForce - startForce) / (maxForce - startForce);
-        if (kickForceBar)
-        {
-            kickForceBar.fillAmount = _fillPercent;
-        }
-            
+        KickRequested = true;
     }
-
-    [Rpc(SendTo.Server)]
-    private void KickRpc(float force,float lift)
+    public void ResetKick()
     {
-        if(!_ball || !IsSpawned || !IsServer)
+        KickRequested = false;
+        KickCharge = 0f;
+    }
+    public bool TryGetKickVelocityChange(Vector3 ballPosition, float ballMass, out Vector3 velocityChange)
+    {
+        velocityChange = Vector3.zero;
+        if (!KickRequested)
         {
-            return;
+            return false;
         }
-        if(force > maxForce ||  force < startForce)
+        Vector3 toBall = ballPosition - _kcc.Position;
+        float distance = toBall.magnitude;
+
+        if (distance > kickDistance)
         {
-            return;
+            return false;
         }
-        
-        Vector3 toBall = _ball.transform.position - transform.position;
+        Vector3 lookDirection = _kcc.TransformRotation * Vector3.forward;
         toBall.y = 0f;
-        float dot = Vector3.Dot(transform.forward, toBall.normalized);
-
-        if (toBall.magnitude <= kickDistance && dot > 0.8f)
+        float dot = Vector3.Dot(lookDirection, toBall.normalized);
+        if (dot < minKickDot)
         {
-            _ball.Kick(transform.forward,force,lift,OwnerClientId);
+            return false;
         }
+        float force = Mathf.Lerp(minForce, maxForce, KickCharge);
+        float lift = maxLift * KickCharge;
+        Vector3 kickDirection = (lookDirection + Vector3.up * lift).normalized;
+        Vector3 impulse = kickDirection * force;
+        velocityChange = impulse/ballMass;
+        return true;
     }
 }

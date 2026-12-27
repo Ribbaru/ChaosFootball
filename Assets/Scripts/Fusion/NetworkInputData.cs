@@ -4,7 +4,8 @@ using UnityEngine;
 public enum PlayerButtons
 {
     Jump,
-    Sprint
+    Sprint,
+    Kick
 }
 public struct NetworkInputData : INetworkInput
 {

@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 3734970120643210522}
   - component: {fileID: 4396629045621104779}
   - component: {fileID: 1739861552497899249}
+  - component: {fileID: 7643365292949657179}
   m_Layer: 8
   m_Name: BallPrefab
   m_TagString: Ball
@@ -89,6 +90,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 8475746504881024998}
   - {fileID: 1739861552497899249}
+  - {fileID: 7643365292949657179}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &8475746504881024998
 MonoBehaviour:
@@ -173,6 +175,20 @@ MonoBehaviour:
   rebound: 0.22
   maxSeparationSpeed: 2
   predictLocalTouch: 1
+--- !u!114 &7643365292949657179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 667740410562474875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2cffe5b3c34c724aaa03bda1d8cfb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BallPredictionSmoothing
+  visual: {fileID: 172532816957530129}
+  correctionSpeed: 10
 --- !u!1001 &808469127515767805
 PrefabInstance:
   m_ObjectHideFlags: 0

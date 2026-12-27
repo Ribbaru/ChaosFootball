@@ -54,6 +54,7 @@ public class PlayerInputProvider : NetworkBehaviour, INetworkRunnerCallbacks
         
         data.buttons.Set(PlayerButtons.Jump,_jumpButton);
         data.buttons.Set(PlayerButtons.Sprint,Input.GetKey(KeyCode.LeftShift));
+        data.buttons.Set(PlayerButtons.Kick, Input.GetMouseButton(0));
         data.lookRotation = _lookRotation;
         _jumpButton = false;
         input.Set(data);
