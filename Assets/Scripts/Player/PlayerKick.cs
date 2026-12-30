@@ -18,7 +18,8 @@ public class PlayerKick : NetworkBehaviour
 
     [Networked] public float KickCharge { get; private set; }
     [Networked] public bool KickRequested { get; private set; }
-
+    [Networked] public NetworkBool IsCharging { get; private set; }
+    
     private void Awake()
     {
         _kcc = GetComponent<SimpleKCC>();
@@ -28,6 +29,10 @@ public class PlayerKick : NetworkBehaviour
     {
         KickCharge = Mathf.Clamp01(KickCharge + Runner.DeltaTime / chargeDuration);
     }
+    public void SetCharging(bool value)
+    {
+        IsCharging = value;
+    }
     public void RequestKick()
     {
         KickRequested = true;
@@ -36,6 +41,7 @@ public class PlayerKick : NetworkBehaviour
     {
         KickRequested = false;
         KickCharge = 0f;
+        IsCharging = false;
     }
     public bool TryGetKickVelocityChange(Vector3 ballPosition, float ballMass, out Vector3 velocityChange)
     {

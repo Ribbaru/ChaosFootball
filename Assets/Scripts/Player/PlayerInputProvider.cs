@@ -14,6 +14,7 @@ public class PlayerInputProvider : NetworkBehaviour, INetworkRunnerCallbacks
     public Vector2 LookRotation => _lookRotation;
     
     private bool _jumpButton;
+    private bool _testImpactButton;
 
     private void Update()
     {
@@ -22,6 +23,7 @@ public class PlayerInputProvider : NetworkBehaviour, INetworkRunnerCallbacks
             return;
         }
         _jumpButton |= Input.GetKeyDown(KeyCode.Space);
+        _testImpactButton |= Input.GetKey(KeyCode.T);
         if (Input.GetKey(KeyCode.LeftAlt))
         {
             Cursor.lockState = CursorLockMode.None;
@@ -55,8 +57,10 @@ public class PlayerInputProvider : NetworkBehaviour, INetworkRunnerCallbacks
         data.buttons.Set(PlayerButtons.Jump,_jumpButton);
         data.buttons.Set(PlayerButtons.Sprint,Input.GetKey(KeyCode.LeftShift));
         data.buttons.Set(PlayerButtons.Kick, Input.GetMouseButton(0));
+        data.buttons.Set(PlayerButtons.TestImpact, _testImpactButton);
         data.lookRotation = _lookRotation;
         _jumpButton = false;
+        _testImpactButton = false;
         input.Set(data);
     }
     

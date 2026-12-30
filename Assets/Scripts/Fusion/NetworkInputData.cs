@@ -5,7 +5,8 @@ public enum PlayerButtons
 {
     Jump,
     Sprint,
-    Kick
+    Kick,
+    TestImpact
 }
 public struct NetworkInputData : INetworkInput
 {
